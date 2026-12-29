@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not revoked_reason %}<p class="hint">Next: download the signed file, then add it on the Graduate page.</p>{% endif %}
+<section>
+  <h2>Certificate {% if revoked_reason %}<span class="badge bad">Revoked: {{ revoked_reason }}</span>{% else %}<span class="badge good">Active</span>{% endif %}</h2>
+  {% include "details.html" %}
+  <p><img src="/certificates/{{ c.serial }}/qr.svg" width="180" height="180" alt="QR code of serial {{ c.serial }}"></p>
+  <p><a class="button" href="/certificates/{{ c.serial }}/file">Download the signed file</a></p>
+</section>
+<section>
+  <h2>The registrar's signature</h2>
+  <p>RSA-PSS with a 3072-bit key and SHA-256. It covers every field above, so changing one character breaks it.</p>
+  <p><code>{{ signature }}</code></p>
+</section>
+{% if not revoked_reason %}
+<section>
+  <h2>Revoke</h2>
+  <p>This can't be undone. The reason is public.</p>
+  <form method="post" action="/certificates/{{ c.serial }}/revoke">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Reason<input name="reason" required></label>
+    <button class="danger">Revoke this certificate</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

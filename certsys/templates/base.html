@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | Certificate system</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317324d'/%3E%3Cpath d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  body { font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: #1c2733; background: #f4f6f8; margin: 0; }
+  header { background: #17324d; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header a { color: inherit; text-decoration: none; font-weight: 600; font-size: 18px; }
+  main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+  section { background: #fff; border: 1px solid #d9e0e7; border-radius: 8px; padding: 18px 22px; margin-bottom: 18px; }
+  section > :last-child { margin-bottom: 0; }
+  h2 { margin: 0 0 10px; font-size: 19px; }
+  main a:not(.button) { color: #1f5f99; }
+  :focus-visible { outline: 3px solid #e08a3c; outline-offset: 2px; }
+  label { display: block; margin: 10px 0; }
+  input:not([type=file]), textarea, select { font: inherit; width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #9fb0c0; border-radius: 6px; }
+  button { font: inherit; background: #1f5f99; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button:hover, a.button:hover { background: #174a78; }
+  button.danger { background: #b3261e; }
+  button.danger:hover { background: #8f1d17; }
+  button.plain { background: #e6ecf2; color: #1c2733; }
+  button.plain:hover { background: #d5dee7; }
+  code { font-size: 14px; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e4e9ee; vertical-align: top; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .inline { display: inline; }
+  .message { background: #fff4d6; border: 1px solid #e2c36b; border-radius: 8px; padding: 10px 16px; margin-bottom: 18px; }
+  .badge { display: inline-block; border-radius: 6px; padding: 1px 9px; font-size: 14px; font-weight: 600; white-space: nowrap; background: #fff4d6; color: #6b4a00; }
+  .badge.good { background: #dff2e5; color: #14602c; }
+  .badge.bad { background: #fbe3e1; color: #8f1d17; }
+  .verifier { border-top: 1px solid #e4e9ee; padding: 12px 0; }
+  .verifier p { margin: 0 0 10px; }
+  .answer { border-color: #b3261e; }
+  .answer.valid { border-color: #1b7f3b; }
+  .answer h2 { font-size: 28px; margin: -18px -22px 14px; padding: 12px 22px; border-radius: 7px 7px 0 0; background: #b3261e; color: #fff; }
+  .answer.valid h2 { background: #1b7f3b; }
+  nav { background: #0f2438; padding: 0 16px; display: flex; flex-wrap: wrap; }
+  nav a { color: #c9d6e2; text-decoration: none; padding: 9px 12px; }
+  nav a:hover, nav a[aria-current] { color: #fff; background: #17324d; }
+  .hint { background: #e3eef8; border: 1px solid #a9c8e4; border-radius: 8px; padding: 12px 18px; margin-bottom: 18px; }
+  .checks { list-style: none; padding: 0; margin: 14px 0; }
+  .checks li { border-left: 5px solid #9fb0c0; padding: 4px 14px; margin: 8px 0; color: #5b6b7a; }
+  .checks .passed { border-color: #1b7f3b; color: inherit; }
+  .checks .failed { border-color: #b3261e; color: inherit; }
+  .say { color: #40566b; }
+  a.button { display: inline-block; background: #1f5f99; color: #fff; border-radius: 6px; padding: 8px 16px; text-decoration: none; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">{{ title }}</a>
+  {% if session.unlocked %}<form method="post" action="/lock"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="plain">Lock key</button></form>{% endif %}
+</header>
+{% if apps %}<nav>{% for label, link in apps %}<a href="{{ link }}"{% if link == request.base_url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+<main>
+{% for message in get_flashed_messages() %}<div class="message" role="alert">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach(button => button.onclick = async () => {
+  await navigator.clipboard.writeText(button.dataset.copy);
+  button.textContent = "Copied";
+});
+</script>
+</body>
+</html>

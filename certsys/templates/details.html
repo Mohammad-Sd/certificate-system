@@ -1,0 +1,9 @@
+<table>
+  <tr><th>Name</th><td>{{ c.name }}</td></tr>
+  <tr><th>Student ID</th><td>{{ c.student_id }}</td></tr>
+  <tr><th>Degree</th><td>{{ c.degree }}</td></tr>
+  <tr><th>GPA</th><td>{{ c.gpa }}</td></tr>
+  <tr><th>Date</th><td>{{ c.date }}</td></tr>
+  <tr><th>Serial</th><td><code>{{ c.serial }}</code></td></tr>
+  {% for course in c.courses %}<tr><th>{{ course.code }}</th><td>{{ course.title }}: {{ course.grade }}</td></tr>{% endfor %}
+</table>

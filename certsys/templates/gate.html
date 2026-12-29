@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">{% if exists %}Your private key is encrypted on disk. Type its password to use it.{% else %}First step: make this app's own keys. Others will use the public key, and only you will have the private key.{% endif %}</p>
+<section>
+  <h2>{{ "Unlock your private key" if exists else "Create your key pair" }}</h2>
+  {% if not exists %}<p>This makes an RSA-3072 key pair. The private key stays on this computer, encrypted with your password. A lost password can't be recovered.</p>{% endif %}
+  <form method="post" action="/unlock">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Password{% if not exists %} (at least {{ minimum }} characters){% endif %}<input type="password" name="password" required autofocus></label>
+    {% if not exists %}<label>Repeat the password<input type="password" name="repeat" required></label>{% endif %}
+    <button>{{ "Unlock" if exists else "Create keys" }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">{% if certificates %}Next: choose who to send your certificate to. Only that verifier will be able to open it.{% else %}Next: add the signed file that you downloaded on the Registrar page.{% endif %}</p>
+<section>
+  <h2>Add a certificate</h2>
+  <form method="post" action="/import" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Signed file from the registrar <input type="file" name="file" accept=".json" required></label>
+    <button>Check and add</button>
+  </form>
+</section>
+{% for c in certificates %}
+<section>
+  <h2>{{ c.degree }}</h2>
+  {% include "details.html" %}
+  {% if verifiers %}
+  <form method="post" action="/share/{{ c.serial }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Send to<select name="verifier">{% for id, v in verifiers.items() %}<option value="{{ id }}">{{ v.name }} ({{ id }}), key {{ v.fingerprint[:16]|fp }}</option>{% endfor %}</select></label>
+    <button>Encrypt</button>
+  </form>
+  {% else %}<p>No approved verifiers to send this to yet.</p>{% endif %}
+</section>
+{% else %}<section><p>You have no certificates yet.</p></section>{% endfor %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{% set links = dict(apps) %}
+<section>
+  <h2>What this system does</h2>
+  <p>A <strong>registrar</strong> signs a certificate. A <strong>graduate</strong> encrypts it for one <strong>verifier</strong>. That verifier can open it, and sees at once whether it is real.</p>
+  <table>
+    <tr><th>Tool</th><th>Job</th><th>Like</th></tr>
+    <tr><td>RSA-PSS signature</td><td>Proves that the registrar issued it</td><td>A stamp only the registrar has</td></tr>
+    <tr><td>AES-256-GCM</td><td>Hides the certificate and detects changes</td><td>A locked box with a seal</td></tr>
+    <tr><td>RSA-OAEP</td><td>Gives the AES key to one verifier</td><td>A mailbox that only its owner can open</td></tr>
+  </table>
+</section>
+<section>
+  <h2>Part 1: set up the keys (once)</h2>
+  <p>Each app plays a different person, so each has its own private key and its own password. After a restart you only type the passwords again.</p>
+  <table>
+    <tr><th></th><th>Open</th><th>Do</th><th>Say</th></tr>
+    <tr><td>1</td><td><a href="{{ links['Registrar'] }}" target="_blank">Registrar</a></td><td>Create keys. Press <strong>Copy fingerprint</strong>.</td><td class="say">The registrar makes an RSA-3072 key pair. The private key is stored encrypted.</td></tr>
+    <tr><td>2</td><td><a href="{{ links['Acme'] }}" target="_blank">Acme</a></td><td>Create keys, then paste the fingerprint.</td><td class="say">The verifier checks that it has the registrar's real key. This stops a man-in-the-middle.</td></tr>
+    <tr><td>3</td><td><a href="{{ links['Globex'] }}" target="_blank">Globex</a></td><td>Do the same.</td><td class="say">A second verifier, to show that it can't open Acme's envelope.</td></tr>
+    <tr><td>4</td><td><a href="{{ links['Graduate'] }}" target="_blank">Graduate</a></td><td>Paste the fingerprint.</td><td class="say">The graduate has no private key, so there is no password.</td></tr>
+    <tr><td>5</td><td><a href="{{ links['Registrar'] }}" target="_blank">Registrar</a></td><td>Reload the page and approve both verifiers.</td><td class="say">The registrar signs the list of approved verifier keys.</td></tr>
+  </table>
+</section>
+<section>
+  <h2>Part 2: the demonstration</h2>
+  <table>
+    <tr><th></th><th>Open</th><th>Do</th><th>Say</th></tr>
+    <tr><td>1</td><td><a href="{{ links['Registrar'] }}" target="_blank">Registrar</a></td><td>Press <strong>Fill in an example</strong>, then <strong>Sign and issue</strong>. Download the signed file.</td><td class="say">RSA-PSS signature: it proves who issued the certificate, and the registrar can't deny it.</td></tr>
+    <tr><td>2</td><td><a href="{{ links['Graduate'] }}" target="_blank">Graduate</a></td><td>Add the file, choose Acme and press <strong>Encrypt</strong>. Download the envelope.</td><td class="say">A new AES key encrypts the certificate. Acme's RSA public key encrypts the AES key. This is the hybrid part.</td></tr>
+    <tr><td>3</td><td><a href="{{ links['Acme'] }}" target="_blank">Acme</a></td><td>Upload the envelope: <strong>Valid</strong>.</td><td class="say">The page shows the four checks, one by one.</td></tr>
+    <tr><td>4</td><td><a href="{{ links['Globex'] }}" target="_blank">Globex</a></td><td>Upload the same envelope: <strong>Not addressed to you</strong>.</td><td class="say">Confidentiality: only Acme's private key can unlock the AES key.</td></tr>
+    <tr><td>5</td><td><a href="{{ links['Attacker'] }}" target="_blank">Attacker</a></td><td>Upload both files, then try each attack: <strong>Tampered</strong>.</td><td class="say">Attack 2 is the important one. The encryption is correct, so only the signature catches it.</td></tr>
+    <tr><td>6</td><td><a href="{{ links['Registrar'] }}" target="_blank">Registrar</a></td><td>Open the certificate and revoke it.</td><td class="say">The registrar signs a new revocation list.</td></tr>
+    <tr><td>7</td><td><a href="{{ links['Acme'] }}" target="_blank">Acme</a></td><td>Upload the first envelope again: <strong>Revoked</strong>.</td><td class="say">The signature is still correct, but the certificate was withdrawn.</td></tr>
+  </table>
+</section>
+{% endblock %}

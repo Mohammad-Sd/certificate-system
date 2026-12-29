@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">
+{% if not verifiers %}Next: open Acme and Globex, create their keys and paste your fingerprint there. Then reload this page to approve them.
+{% elif verifiers|rejectattr("approved")|list %}Next: compare each waiting verifier's fingerprint with the one on its own page, then approve it.
+{% elif not certificates %}Next: issue a certificate. "Fill in an example" saves typing.
+{% else %}Next: open a certificate to download it for the graduate, or to revoke it.{% endif %}
+</p>
+<section>
+  <h2>Your key fingerprint</h2>
+  <p><code>{{ fingerprint|fp }}</code></p>
+  <p><button type="button" data-copy="{{ fingerprint|fp }}">Copy fingerprint</button></p>
+  <p>Give this to graduates and verifiers on paper or by phone, so they can recognize your real key.</p>
+</section>
+<section>
+  <h2>Verifiers</h2>
+  <p>Before approving, confirm the fingerprint with the verifier by phone or in person.</p>
+  {% for v in verifiers %}
+  <div class="verifier">
+  <p><strong>{{ v.name }}</strong> ({{ v.id }}) {% if v.approved %}<span class="badge good">Approved</span>{% else %}<span class="badge">Waiting for approval</span>{% endif %}<br><code>{{ v.fingerprint|fp }}</code></p>
+  {% if not v.approved %}<form class="inline" method="post" action="/verifiers/{{ v.id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="fingerprint" value="{{ v.fingerprint }}"><button>Approve</button></form>{% endif %}
+  <form class="inline" method="post" action="/verifiers/{{ v.id }}/remove"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="plain">Remove</button></form>
+  </div>
+  {% else %}<p>None yet.</p>{% endfor %}
+</section>
+<section>
+  <h2>Issue a certificate</h2>
+  <form method="post" action="/issue">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="row">
+      <label>Full name<input name="name" required></label>
+      <label>Student ID<input name="student_id" required></label>
+      <label>Degree<input name="degree" required></label>
+      <label>GPA out of 4.00<input name="gpa" required placeholder="3.45"></label>
+      <label>Date<input type="date" name="date" value="{{ today }}" required></label>
+    </div>
+    <label>Transcript courses (optional), one per line as: code, title, grade<textarea name="courses" rows="3"></textarea></label>
+    <button>Sign and issue</button>
+    <button type="button" class="plain" id="example">Fill in an example</button>
+  </form>
+</section>
+<section>
+  <h2>Issued certificates</h2>
+  {% if certificates %}
+  <table>
+    <tr><th>Serial</th><th>Name</th><th>Degree</th><th>Status</th></tr>
+    {% for c in certificates %}<tr><td><a href="/certificates/{{ c.serial }}"><code>{{ c.serial }}</code></a></td><td>{{ c.name }}</td><td>{{ c.degree }}</td><td>{% if c.revoked_reason %}<span class="badge bad">Revoked</span>{% else %}<span class="badge good">Active</span>{% endif %}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>None yet.</p>{% endif %}
+</section>
+<script>
+document.getElementById("example").onclick = () => {
+  const example = {name: "Rana Khalil", student_id: "12030001", degree: "BE in Computer Engineering", gpa: "3.10",
+                   courses: "CENG625, Cryptography, A\nCENG510, Networks, B+"};
+  for (const [field, value] of Object.entries(example)) document.querySelector(`[name=${field}]`).value = value;
+};
+</script>
+{% endblock %}

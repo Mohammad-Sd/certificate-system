@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">You are now a dishonest graduate. You have your own certificate, an envelope and the public directory, but nobody else's private key.</p>
+{% if attacks %}
+{% for a in attacks %}
+<section>
+  <h2>{{ loop.index }}. {{ a.name }}</h2>
+  <p>{{ a.how }}</p>
+  <p>Upload it to <strong>{{ a.upload_to }}</strong>. Expected answer: <strong>Tampered</strong>. Stopped by: <strong>{{ a.stopped_by }}</strong>.</p>
+  <p><a class="button" href="{{ a.link }}" download="{{ a.filename }}">Download the attack file</a></p>
+</section>
+{% endfor %}
+{% else %}
+<section>
+  <h2>Make the attack files</h2>
+  <form method="post" action="/attacker" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Signed certificate (certificate-....json) <input type="file" name="certificate" accept=".json" required></label>
+    <label>Envelope (envelope-for-....json) <input type="file" name="envelope" accept=".json" required></label>
+    <button>Make the attacks</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

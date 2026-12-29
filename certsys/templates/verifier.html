@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not answer and serial is not defined %}<p class="hint">{% if approved %}Next: upload an envelope that a graduate encrypted for you.{% else %}Next: ask the registrar to approve you. In the demo, open the Registrar page and press Approve.{% endif %}</p>{% endif %}
+{% if answer %}
+<section class="answer {{ 'valid' if answer == 'Valid' }}">
+  <h2>{{ answer }}</h2>
+  <p>{{ reason }}</p>
+  <ul class="checks">
+    {% for name, detail in checks %}
+    {% if loop.index0 < passed %}<li class="passed"><strong>Passed: {{ name }}</strong><br>{{ detail }}</li>
+    {% elif loop.index0 == passed %}<li class="failed"><strong>Failed: {{ name }}</strong></li>
+    {% else %}<li>Not reached: {{ name }}</li>{% endif %}
+    {% endfor %}
+  </ul>
+  {% if c %}{% include "details.html" %}{% endif %}
+</section>
+{% endif %}
+{% if serial is defined %}
+<section class="answer {{ 'valid' if not serial_revoked }}">
+  <h2>{{ "Revoked" if serial_revoked else "Not revoked" }}</h2>
+  <p>Serial <code>{{ serial }}</code>{% if serial_revoked %}: {{ serial_revoked }}{% else %} is not on the revocation list. This alone does not prove that the certificate is real. Check its envelope for that.{% endif %}</p>
+</section>
+{% endif %}
+<section>
+  <h2>Check an envelope</h2>
+  <form method="post" action="/check" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Envelope from the graduate <input type="file" name="file" accept=".json" required></label>
+    <button>Open and check</button>
+  </form>
+</section>
+<section>
+  <h2>Look up a serial from a QR code</h2>
+  <form method="post" action="/serial">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Serial<input name="serial" required></label>
+    <button>Look up</button>
+  </form>
+</section>
+<section>
+  <h2>Your registration</h2>
+  <p>ID <strong>{{ id }}</strong>, {{ {True: "approved by the registrar", False: "waiting for the registrar's approval"}.get(approved, "status unknown") }}.</p>
+  <p>Key fingerprint, to confirm with the registrar:<br><code>{{ fingerprint|fp }}</code></p>
+</section>
+{% endblock %}

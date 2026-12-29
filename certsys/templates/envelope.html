@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">Next: download the envelope and upload it on {{ recipient }}'s page. Then try it on another verifier's page.</p>
+<section>
+  <h2>Encrypted for {{ recipient }}</h2>
+  <p><a class="button" href="{{ link }}" download="{{ filename }}">Download the envelope</a></p>
+</section>
+<section>
+  <h2>What is inside the envelope</h2>
+  <table>
+    <tr><th>Header</th><td>For <strong>{{ envelope.header.recipient }}</strong>. Readable by anyone, but protected by the tag.<br><code>{{ envelope.header.recipient_key[:32]|fp }}...</code></td></tr>
+    <tr><th>Wrapped key</th><td>A new AES-256 key, locked with {{ recipient }}'s RSA public key (OAEP).<br><code>{{ envelope.wrapped_key[:60] }}...</code></td></tr>
+    <tr><th>Nonce</th><td>12 random bytes, new for every envelope.<br><code>{{ envelope.nonce }}</code></td></tr>
+    <tr><th>Ciphertext</th><td>The certificate and its signature, encrypted with AES-256-GCM.<br><code>{{ envelope.ciphertext[:60] }}...</code></td></tr>
+    <tr><th>Tag</th><td>Stops matching if anything above is changed.<br><code>{{ envelope.tag }}</code></td></tr>
+  </table>
+</section>
+{% endblock %}
